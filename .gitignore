@@ -1,0 +1,30 @@
+# Java
+target/
+*.class
+*.jar
+.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Env
+.env
+.env.local
+*.env.local
+
+# Internal
+PRESENTER-SCRIPT.md
