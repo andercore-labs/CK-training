@@ -88,6 +88,8 @@ If you have a Java production code task, invoke the recipe *before* asking Claud
 
 Think of skills as a senior engineer pair-programming with you who knows your codebase conventions. They need you to explain the task; they supply the pattern knowledge.
 
+**You are in the driver's seat and in full control!**
+
 ---
 
 ## Skill Chaining
