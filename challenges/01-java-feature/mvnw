@@ -1,0 +1,20 @@
+#!/bin/sh
+# Downloads Apache Maven 3.9.6 on first use, then delegates to it.
+set -e
+
+MAVEN_VERSION=3.9.6
+MAVEN_DIST="apache-maven-${MAVEN_VERSION}"
+MAVEN_DIR="${HOME}/.m2/wrapper/dists/${MAVEN_DIST}"
+
+if [ ! -f "${MAVEN_DIR}/bin/mvn" ]; then
+    echo "Downloading Apache Maven ${MAVEN_VERSION}..."
+    TMP_DIR=$(mktemp -d)
+    curl -fsSL \
+        "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.tar.gz" \
+        -o "${TMP_DIR}/${MAVEN_DIST}.tar.gz"
+    mkdir -p "${HOME}/.m2/wrapper/dists"
+    tar -xzf "${TMP_DIR}/${MAVEN_DIST}.tar.gz" -C "${HOME}/.m2/wrapper/dists"
+    rm -rf "${TMP_DIR}"
+fi
+
+exec "${MAVEN_DIR}/bin/mvn" "$@"
