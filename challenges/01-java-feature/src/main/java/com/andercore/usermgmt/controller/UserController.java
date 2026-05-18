@@ -1,11 +1,10 @@
 package com.andercore.usermgmt.controller;
 
+import com.andercore.usermgmt.dto.PageResult;
 import com.andercore.usermgmt.model.User;
 import com.andercore.usermgmt.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -24,10 +23,11 @@ public class UserController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // TODO (CKT-2): Add pagination. This endpoint should accept `page` and `size`
-    // query params and return a paginated response with metadata.
     @GetMapping
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public PageResult<User> getUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return userService.getPage(page, size);
     }
 }
