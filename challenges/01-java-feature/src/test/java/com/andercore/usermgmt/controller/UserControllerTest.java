@@ -6,8 +6,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -46,8 +49,38 @@ class UserControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // TODO (CKT-2): Add tests for:
-    // - GET /users?page=0&size=20 returns paginated response with metadata
-    // - GET /users?size=101 returns 400
-    // - GET /users?page=999 returns empty content with correct totalPages
+    @Test
+    void getAllUsers_defaultParams_returnsPaginatedResponse() throws Exception {
+        User user = new User();
+        user.setEmail("bob@example.com");
+        user.setFullName("Bob");
+        user.setStatus("ACTIVE");
+
+        var page = new PageImpl<>(List.of(user), PageRequest.of(0, 20), 1);
+        when(userService.getAllUsers(PageRequest.of(0, 20))).thenReturn(page);
+
+        mockMvc.perform(get("/users?page=0&size=20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].email").value("bob@example.com"))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.currentPage").value(0));
+    }
+
+    @Test
+    void getAllUsers_sizeTooLarge_returns400() throws Exception {
+        mockMvc.perform(get("/users?size=101"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAllUsers_beyondLastPage_returnsEmptyContent() throws Exception {
+        var emptyPage = new PageImpl<User>(List.of(), PageRequest.of(999, 20), 0);
+        when(userService.getAllUsers(PageRequest.of(999, 20))).thenReturn(emptyPage);
+
+        mockMvc.perform(get("/users?page=999&size=20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
 }
