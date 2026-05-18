@@ -29,7 +29,28 @@ By completing this training you will be able to:
 
 ---
 
-## Start Here
+## Getting Started
+
+### Create Your Personal Branch
+
+Every team member works on their own branch. Before touching any code, create a branch with your name in it:
+
+```bash
+git checkout -b training/CKT-0-<your_name>
+# examples:
+# training/CKT-0-alice
+# training/CKT-0-bob
+```
+
+Push it immediately so your progress is visible:
+
+```bash
+git push -u origin training/CKT-0-<your_name>
+```
+
+All your work — specs, code changes, test additions — goes on this branch. Do not work directly on `main`.
+
+---
 
 Work through the docs in order, then pick any challenge.
 
