@@ -1,5 +1,6 @@
 package com.andercore.usermgmt.controller;
 
+import com.andercore.usermgmt.model.PageResult;
 import com.andercore.usermgmt.model.User;
 import com.andercore.usermgmt.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -46,8 +48,44 @@ class UserControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // TODO (CKT-2): Add tests for:
-    // - GET /users?page=0&size=20 returns paginated response with metadata
-    // - GET /users?size=101 returns 400
-    // - GET /users?page=999 returns empty content with correct totalPages
+    @Test
+    void getUsers_defaultParams_returnsPaginatedResponse() throws Exception {
+        var user = new User();
+        user.setEmail("alice@example.com");
+        user.setFullName("Alice");
+        user.setStatus("ACTIVE");
+
+        when(userService.getPage(0, 20))
+                .thenReturn(new PageResult<>(List.of(user), 1L, 1, 0));
+
+        mockMvc.perform(get("/users").param("page", "0").param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].email").value("alice@example.com"))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.currentPage").value(0));
+    }
+
+    @Test
+    void getUsers_sizeExceedsMax_returns400() throws Exception {
+        when(userService.getPage(0, 101))
+                .thenThrow(new IllegalArgumentException("size must not exceed 100"));
+
+        mockMvc.perform(get("/users").param("page", "0").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("size must not exceed 100"));
+    }
+
+    @Test
+    void getUsers_outOfRangePage_returnsEmptyContent() throws Exception {
+        when(userService.getPage(999, 20))
+                .thenReturn(new PageResult<>(List.of(), 42L, 3, 999));
+
+        mockMvc.perform(get("/users").param("page", "999").param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.totalElements").value(42))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.currentPage").value(999));
+    }
 }
